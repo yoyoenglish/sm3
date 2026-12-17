@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SM3 · Prepositions — Where is it?</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#22313f;--muted:#6b7a89;--accent:#ff9f1c;--blue:#2e86de;--ok:#2a9d5c;--bad:#e5484d;--bg:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid #e3e8ef;padding:16px 18px 12px;text-align:center}
+h1{margin:0;font-size:1.6rem;font-weight:900}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin-top:4px;font-size:.98rem}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px 10px;position:sticky;top:0;background:var(--bg);z-index:10}
+nav button{font:inherit;font-weight:800;border:2px solid #d5dde7;background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer}
+nav button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:0 14px 50px}
+section{display:none}
+section.active{display:block}
+h2{font-size:1.3rem;margin:10px 0 4px}
+.hint{color:var(--muted);margin:0 0 14px}
+/* Learn cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{perspective:1000px;height:300px;cursor:pointer}
+.inner{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border-radius:18px;box-shadow:0 3px 10px rgba(30,50,80,.10);padding:12px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.back{transform:rotateY(180deg);background:#fffaf0}
+.face svg{width:100%;max-height:165px}
+.word{font-size:1.7rem;font-weight:900;margin:6px 0 2px;color:var(--blue)}
+.tap{font-size:.8rem;color:var(--muted)}
+.ex{font-size:1.15rem;font-weight:700;margin:8px 0}
+.ex b{color:var(--accent)}
+.snd{font:inherit;border:none;background:#eaf3fd;color:var(--blue);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:800}
+.ru{position:absolute;right:10px;bottom:10px;width:42px;height:42px;border-radius:50%;border:2px solid var(--accent);background:#fff;color:var(--accent);font:inherit;font-weight:900;cursor:pointer}
+.ru.on{background:var(--accent);color:#fff}
+.rutext{display:none;margin-top:8px;font-size:.95rem;color:#5a4a2a;padding:0 30px}
+.rutext.show{display:block}
+.rutext b{color:var(--ink)}
+/* Scenes */
+.scene{background:#fff;border-radius:18px;box-shadow:0 3px 10px rgba(30,50,80,.10);padding:8px;margin-bottom:14px}
+.scene svg{width:100%;height:auto;display:block}
+.hl{filter:drop-shadow(0 0 4px #ffb703) drop-shadow(0 0 9px #ffb703)}
+.good{filter:drop-shadow(0 0 5px #2a9d5c) drop-shadow(0 0 11px #2a9d5c)}
+.badp{filter:drop-shadow(0 0 5px #e5484d) drop-shadow(0 0 11px #e5484d)}
+.clickable .place{cursor:pointer}
+.clickable .place:hover{filter:drop-shadow(0 0 4px #2e86de)}
+/* Quiz */
+.quiz{background:#fff;border-radius:18px;box-shadow:0 3px 10px rgba(30,50,80,.10);padding:16px 18px}
+.qhead{display:flex;justify-content:space-between;color:var(--muted);font-weight:800;margin-bottom:8px}
+.sent{font-size:1.4rem;font-weight:800;margin:6px 0 14px;line-height:1.4}
+.blank{display:inline-block;min-width:90px;border-bottom:3px solid var(--accent);color:var(--accent);text-align:center}
+.blank.bok{color:var(--ok);border-color:var(--ok)}
+.blank.bbad{color:var(--ok);border-color:var(--bad)}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{font:inherit;font-size:1.15rem;font-weight:800;padding:10px 18px;border-radius:12px;border:2px solid #d5dde7;background:#fff;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{background:#e3f6eb;border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:#fde8e8;border-color:var(--bad);color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:1.02rem;display:none}
+.fb.ok{display:block;background:#e3f6eb;color:#1d6b40}
+.fb.no{display:block;background:#fde8e8;color:#9b2c2c}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.next{font:inherit;font-weight:900;font-size:1.05rem;background:var(--blue);color:#fff;border:none;border-radius:12px;padding:10px 20px;cursor:pointer}
+.result{text-align:center;padding:10px}
+.result .big{font-size:2.2rem;font-weight:900;color:var(--blue)}
+.tapmap{color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>SM3 · <span>Prepositions</span> — Where is it?</h1>
+  <div class="sub">opposite · near · above · between · next to · in front of · below</div>
+</header>
+<nav>
+  <button data-tab="learn" class="active">1 · Learn</button>
+  <button data-tab="room">2 · In the room</button>
+  <button data-tab="townA">3 · Town: choose</button>
+  <button data-tab="townB">4 · Town: find</button>
+</nav>
+<main>
+  <section id="learn" class="active">
+    <h2>Learn the words</h2>
+    <p class="hint">Нажми на карточку, чтобы перевернуть. 🔊 — послушать. На обороте кнопка RU — перевод.</p>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <section id="room">
+    <h2>In the room</h2>
+    <p class="hint">Look at the room. Choose the right word. (Посмотри на комнату и выбери предлог. Нужные предметы подсвечены жёлтым.)</p>
+    <div class="scene" id="roomScene"></div>
+    <div class="quiz" id="roomQuiz"></div>
+  </section>
+
+  <section id="townA">
+    <h2>In the town: choose the word</h2>
+    <p class="hint">Look at the map. Choose the right word. (Посмотри на карту и выбери предлог.)</p>
+    <div class="scene" id="mapA"></div>
+    <div class="quiz" id="townAQuiz"></div>
+  </section>
+
+  <section id="townB">
+    <h2>In the town: find the place</h2>
+    <p class="hint">Read and tap the place on the map. (Прочитай и нажми на нужное место на карте.)</p>
+    <div class="quiz" id="townBQuiz" style="margin-bottom:14px"></div>
+    <div class="scene clickable" id="mapB"></div>
+  </section>
+</main>
+
+<script>
+/* ---------- Voice ---------- */
+let voice=null;
+function pickVoice(){
+  if(!('speechSynthesis' in window))return;
+  const vs=speechSynthesis.getVoices();
+  voice=vs.find(v=>/en-GB/i.test(v.lang)&&/female|serena|kate|martha|libby|sonia|google uk english female/i.test(v.name))
+     ||vs.find(v=>/en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
+}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function say(t){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  if(voice)u.voice=voice;
+  u.lang=voice?voice.lang:'en-GB';
+  u.rate=0.85;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------- Learn: pictures ---------- */
+const box=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#d99b5c" stroke="#8a5a2b" stroke-width="3"/><line x1="${x+w/2}" y1="${y}" x2="${x+w/2}" y2="${y+h}" stroke="#8a5a2b" stroke-width="2" opacity=".45"/>`;
+const ball=(cx,cy,r=14)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#e63946" stroke="#9b1c25" stroke-width="2.5"/><path d="M${cx-r*.55} ${cy-r*.2} q ${r*.3} ${-r*.5} ${r*.75} ${-r*.4}" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".85"/>`;
+const floorL=`<line x1="5" y1="132" x2="195" y2="132" stroke="#b9c3cf" stroke-width="3" stroke-linecap="round"/>`;
+const pic=s=>`<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+const house=(x,color,doorX)=>`<rect x="${x}" y="62" width="62" height="70" fill="${color}" stroke="#333" stroke-width="2"/><polygon points="${x-5},64 ${x+31},30 ${x+67},64" fill="#6d4c41" stroke="#333" stroke-width="2"/><rect x="${doorX}" y="102" width="13" height="30" fill="#5d4037"/><rect x="${x+(doorX>x+30?10:38)}" y="76" width="14" height="14" fill="#fff" stroke="#333"/>`;
+
+const LEARN=[
+ {w:'above',s:'The ball is <b>above</b> the box.',t:'The ball is above the box.',ru:'над, выше',sru:'Мяч над коробкой.',note:'Предмет выше и не касается другого.',
+  svg:pic(floorL+box(70,82,60,50)+`<line x1="100" y1="56" x2="100" y2="78" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="4 4"/>`+ball(100,38))},
+ {w:'below',s:'The ball is <b>below</b> the box.',t:'The ball is below the box.',ru:'под, ниже',sru:'Мяч под коробкой.',note:'Предмет ниже другого.',
+  svg:pic(floorL+`<rect x="45" y="62" width="110" height="7" rx="2" fill="#8a5a2b"/><path d="M55 69 v14 h10 M145 69 v14 h-10" stroke="#8a5a2b" stroke-width="4" fill="none"/>`+box(75,24,50,38)+ball(100,117))},
+ {w:'next to',s:'The ball is <b>next to</b> the box.',t:'The ball is next to the box.',ru:'рядом с (вплотную)',sru:'Мяч рядом с коробкой.',note:'Совсем рядом, почти касается.',
+  svg:pic(floorL+box(55,82,60,50)+ball(131,117))},
+ {w:'near',s:'The ball is <b>near</b> the box.',t:'The ball is near the box.',ru:'недалеко от, возле',sru:'Мяч недалеко от коробки.',note:'Близко, но не вплотную. Сравни: next to — совсем рядом.',
+  svg:pic(floorL+box(30,82,60,50)+ball(150,117))},
+ {w:'between',s:'The ball is <b>between</b> the boxes.',t:'The ball is between the boxes.',ru:'между',sru:'Мяч между коробками.',note:'Посередине, с двух сторон что-то есть.',
+  svg:pic(floorL+box(15,87,50,45)+box(135,87,50,45)+ball(100,117))},
+ {w:'in front of',s:'The ball is <b>in front of</b> the box.',t:'The ball is in front of the box.',ru:'перед',sru:'Мяч перед коробкой.',note:'Ближе к нам, закрывает часть предмета.',
+  svg:pic(floorL+box(60,52,80,80)+`<ellipse cx="100" cy="131" rx="20" ry="4" fill="#000" opacity=".15"/>`+ball(100,112,19))},
+ {w:'opposite',s:'The red house is <b>opposite</b> the blue house.',t:'The red house is opposite the blue house.',ru:'напротив',sru:'Красный дом напротив синего дома.',note:'На другой стороне, лицом друг к другу (часто через улицу).',
+  svg:pic(`<rect x="82" y="0" width="36" height="140" fill="#9aa5b1"/><line x1="100" y1="4" x2="100" y2="136" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/><line x1="2" y1="132" x2="82" y2="132" stroke="#b9c3cf" stroke-width="3"/><line x1="118" y1="132" x2="198" y2="132" stroke="#b9c3cf" stroke-width="3"/>`+house(12,'#e76f51',60)+house(126,'#4a90d9',129))}
+];
+const cardsEl=document.getElementById('cards');
+LEARN.forEach(c=>{
+  const d=document.createElement('div');d.className='card';
+  d.innerHTML=`<div class="inner">
+    <div class="face front">${c.svg}<div class="word">${c.w}</div><button class="snd sw">🔊 listen</button><div class="tap">tap to turn ↻</div></div>
+    <div class="face back"><div class="word">${c.w}</div><div class="ex">${c.s}</div><button class="snd ss">🔊 listen</button>
+      <div class="rutext"><b>${c.w}</b> — ${c.ru}<br>${c.sru}<br><i>${c.note}</i></div>
+      <button class="ru">RU</button></div></div>`;
+  d.onclick=()=>d.classList.toggle('flipped');
+  d.querySelector('.sw').onclick=e=>{e.stopPropagation();say(c.w)};
+  d.querySelector('.ss').onclick=e=>{e.stopPropagation();say(c.t)};
+  d.querySelector('.ru').onclick=e=>{e.stopPropagation();e.currentTarget.classList.toggle('on');d.querySelector('.rutext').classList.toggle('show')};
+  cardsEl.appendChild(d);
+});
+
+/* ---------- Room scene ---------- */
+document.getElementById('roomScene').innerHTML=`
+<svg viewBox="0 0 900 450" xmlns="http://www.w3.org/2000/svg">
+ <rect width="900" height="360" fill="#fdf3e1"/>
+ <rect y="360" width="900" height="90" fill="#e9c9a0"/>
+ <line x1="0" y1="360" x2="900" y2="360" stroke="#c9a77c" stroke-width="3"/>
+ <!-- picture -->
+ <g data-id="r-pic">
+  <rect x="75" y="110" width="130" height="90" fill="#bfe3ff" stroke="#8a5a2b" stroke-width="7"/>
+  <circle cx="175" cy="132" r="11" fill="#ffd166"/>
+  <polygon points="80,196 120,145 160,196" fill="#5aa469"/><polygon points="130,196 160,160 200,196" fill="#3d8b54"/>
+ </g>
+ <!-- bed -->
+ <g data-id="r-bed">
+  <rect x="30" y="250" width="16" height="160" rx="4" fill="#8a5a2b"/>
+  <rect x="40" y="360" width="10" height="50" fill="#8a5a2b"/><rect x="225" y="360" width="10" height="50" fill="#8a5a2b"/>
+  <rect x="40" y="320" width="200" height="40" rx="6" fill="#ffffff" stroke="#c7ccd3" stroke-width="2"/>
+  <ellipse cx="72" cy="317" rx="24" ry="11" fill="#fff" stroke="#c7ccd3" stroke-width="2"/>
+  <rect x="100" y="314" width="140" height="48" rx="6" fill="#6c8ebf"/>
+ </g>
+ <!-- shoes -->
+ <g data-id="r-shoes">
+  <ellipse cx="115" cy="402" rx="17" ry="7" fill="#e5484d"/><ellipse cx="150" cy="402" rx="17" ry="7" fill="#e5484d"/>
+ </g>
+ <!-- bedside table + lamp -->
+ <g data-id="r-bst">
+  <rect x="252" y="335" width="60" height="75" rx="3" fill="#c68642" stroke="#8a5a2b" stroke-width="2"/>
+  <line x1="256" y1="368" x2="308" y2="368" stroke="#8a5a2b" stroke-width="2"/><circle cx="282" cy="355" r="3" fill="#8a5a2b"/>
+  <rect x="272" y="325" width="20" height="10" fill="#555"/><line x1="282" y1="300" x2="282" y2="325" stroke="#555" stroke-width="3"/>
+  <polygon points="265,302 299,302 291,278 273,278" fill="#ffd166" stroke="#c99a2e" stroke-width="2"/>
+ </g>
+ <!-- window -->
+ <g data-id="r-win">
+  <rect x="410" y="60" width="140" height="130" fill="#bfe3ff" stroke="#ffffff" stroke-width="8"/>
+  <rect x="410" y="60" width="140" height="130" fill="none" stroke="#c9a77c" stroke-width="2"/>
+  <line x1="480" y1="60" x2="480" y2="190" stroke="#fff" stroke-width="6"/><line x1="410" y1="125" x2="550" y2="125" stroke="#fff" stroke-width="6"/>
+  <circle cx="440" cy="92" r="10" fill="#ffd166"/>
+ </g>
+ <!-- boy -->
+ <g data-id="r-boy">
+  <rect x="335" y="290" width="8" height="70" fill="#6d4c41"/><rect x="335" y="345" width="48" height="8" fill="#6d4c41"/>
+  <rect x="338" y="353" width="6" height="57" fill="#6d4c41"/><rect x="374" y="353" width="6" height="57" fill="#6d4c41"/>
+  <rect x="352" y="282" width="30" height="66" rx="8" fill="#2e86de"/>
+  <rect x="368" y="335" width="38" height="12" rx="5" fill="#34495e"/><rect x="394" y="340" width="11" height="68" rx="4" fill="#34495e"/>
+  <circle cx="368" cy="262" r="20" fill="#f5c9a0"/>
+  <path d="M348 258 q4 -24 26 -20 q14 4 14 14 q-14 -6 -40 6z" fill="#5d4037"/>
+  <circle cx="378" cy="262" r="2.6" fill="#222"/><path d="M376 272 q5 3 9 0" stroke="#222" stroke-width="2" fill="none"/>
+ </g>
+ <!-- girl -->
+ <g data-id="r-girl">
+  <rect x="622" y="290" width="8" height="70" fill="#6d4c41"/><rect x="582" y="345" width="48" height="8" fill="#6d4c41"/>
+  <rect x="586" y="353" width="6" height="57" fill="#6d4c41"/><rect x="621" y="353" width="6" height="57" fill="#6d4c41"/>
+  <rect x="583" y="282" width="30" height="66" rx="8" fill="#c2185b"/>
+  <rect x="559" y="335" width="38" height="12" rx="5" fill="#7b5ea7"/><rect x="560" y="340" width="11" height="68" rx="4" fill="#7b5ea7"/>
+  <circle cx="619" cy="256" r="10" fill="#e67e22"/>
+  <circle cx="597" cy="262" r="20" fill="#f5c9a0"/>
+  <path d="M577 256 q2 -22 24 -20 q16 2 16 18 q-20 -10 -40 2z" fill="#e67e22"/>
+  <circle cx="587" cy="262" r="2.6" fill="#222"/><path d="M580 272 q4 3 9 0" stroke="#222" stroke-width="2" fill="none"/>
+ </g>
+ <!-- table -->
+ <g data-id="r-table">
+  <rect x="400" y="318" width="160" height="12" rx="3" fill="#a0522d"/>
+  <rect x="410" y="330" width="10" height="80" fill="#a0522d"/><rect x="540" y="330" width="10" height="80" fill="#a0522d"/>
+  <rect x="440" y="306" width="34" height="12" fill="#4caf50"/><rect x="490" y="308" width="30" height="10" fill="#ff9f1c"/>
+ </g>
+ <!-- cat -->
+ <g data-id="r-cat">
+  <path d="M688 405 q24 -6 18 -30" stroke="#7f8c8d" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="672" cy="392" rx="18" ry="17" fill="#95a5a6"/>
+  <circle cx="672" cy="368" r="13" fill="#95a5a6"/>
+  <polygon points="661,362 663,348 670,358" fill="#95a5a6"/><polygon points="683,362 681,348 674,358" fill="#95a5a6"/>
+  <circle cx="667" cy="367" r="2" fill="#222"/><circle cx="677" cy="367" r="2" fill="#222"/>
+ </g>
+ <!-- clock -->
+ <g data-id="r-clock">
+  <circle cx="805" cy="105" r="30" fill="#fff" stroke="#2e86de" stroke-width="6"/>
+  <line x1="805" y1="105" x2="805" y2="86" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+  <line x1="805" y1="105" x2="819" y2="112" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ <!-- bookcase -->
+ <g data-id="r-book">
+  <rect x="730" y="170" width="150" height="240" rx="4" fill="#8b5a2b"/>
+  <rect x="742" y="182" width="126" height="64" fill="#c48a52"/><rect x="742" y="258" width="126" height="64" fill="#c48a52"/><rect x="742" y="334" width="126" height="64" fill="#c48a52"/>
+  <rect x="748" y="196" width="12" height="50" fill="#e63946"/><rect x="762" y="200" width="12" height="46" fill="#2e86de"/><rect x="776" y="192" width="12" height="54" fill="#2a9d5c"/><rect x="790" y="202" width="12" height="44" fill="#ffd166"/>
+  <rect x="820" y="270" width="12" height="52" fill="#7b5ea7"/><rect x="834" y="276" width="12" height="46" fill="#e67e22"/><rect x="848" y="268" width="12" height="54" fill="#e63946"/>
+  <rect x="750" y="350" width="12" height="48" fill="#2a9d5c"/><rect x="764" y="346" width="12" height="52" fill="#2e86de"/>
+ </g>
+ <!-- ball -->
+ <g data-id="r-ball">
+  <circle cx="805" cy="390" r="22" fill="#e63946" stroke="#9b1c25" stroke-width="3"/>
+  <path d="M793 385 q6 -11 17 -9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+ </g>
+</svg>`;
+
+/* ---------- Town map ---------- */
+function townSVG(){
+  let stalls='';
+  for(let r=0;r<2;r++)for(let i=0;i<8;i++){
+    const x=222+i*58,y=r?348:305,c=['#e63946','#2e86de','#2a9d5c','#ff9f1c'][(i+r)%4];
+    stalls+=`<rect x="${x}" y="${y+8}" width="42" height="20" fill="#fff" stroke="#999"/><rect x="${x-3}" y="${y}" width="48" height="10" rx="2" fill="${c}"/>`;
+  }
+  let trees='';
+  for(let x=10;x<900;x+=38)trees+=`<circle cx="${x}" cy="${18+(x%3)*4}" r="18" fill="#7cc35a"/>`;
+  let lines='';
+  for(let x=222;x<345;x+=24)lines+=`<line x1="${x}" y1="525" x2="${x}" y2="590" stroke="#fff" stroke-width="2"/>`;
+  let zebra=(x,y)=>{let s='';for(let k=0;k<6;k++)s+=`<rect x="${x}" y="${y+4+k*9}" width="22" height="5" fill="#fff"/>`;return s};
+  let awn='';for(let k=0;k<8;k++)awn+=`<rect x="${535+k*20}" y="100" width="20" height="16" fill="${k%2?'#fff':'#e63946'}"/>`;
+  return `<svg viewBox="0 0 900 625" xmlns="http://www.w3.org/2000/svg" font-family="Nunito, sans-serif" font-weight="900">
+  <rect width="900" height="625" fill="#cfe8b5"/>
+  ${trees}
+  <rect x="0" y="178" width="900" height="12" fill="#e2e2e2"/><rect x="0" y="250" width="900" height="12" fill="#e2e2e2"/>
+  <rect x="0" y="190" width="900" height="60" fill="#8d99a6"/>
+  <line x1="0" y1="220" x2="900" y2="220" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>
+  <rect x="0" y="398" width="900" height="12" fill="#e2e2e2"/><rect x="0" y="470" width="900" height="12" fill="#e2e2e2"/>
+  <rect x="0" y="410" width="900" height="60" fill="#8d99a6"/>
+  <line x1="0" y1="440" x2="900" y2="440" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>
+  ${zebra(184,190)}${zebra(694,190)}${zebra(184,410)}${zebra(694,410)}
+
+  <!-- BANK -->
+  <g class="place" data-id="bank">
+   <rect x="30" y="72" width="150" height="106" fill="#f6d365" stroke="#b08a2e" stroke-width="3"/>
+   <polygon points="24,74 105,42 186,74" fill="#f0c24b" stroke="#b08a2e" stroke-width="3"/>
+   <text x="105" y="68" text-anchor="middle" font-size="15" fill="#6b4f10">£ BANK</text>
+   <rect x="44" y="88" width="11" height="85" fill="#fff"/><rect x="72" y="88" width="11" height="85" fill="#fff"/><rect x="127" y="88" width="11" height="85" fill="#fff"/><rect x="155" y="88" width="11" height="85" fill="#fff"/>
+   <rect x="94" y="122" width="22" height="56" fill="#8a5a2b"/>
+  </g>
+  <!-- SCHOOL -->
+  <g class="place" data-id="school">
+   <rect x="200" y="72" width="150" height="106" fill="#e76f51" stroke="#9c3d26" stroke-width="3"/>
+   <rect x="235" y="80" width="80" height="20" fill="#fff"/><text x="275" y="95" text-anchor="middle" font-size="13" fill="#9c3d26">SCHOOL</text>
+   <g fill="#fff">
+    <rect x="210" y="108" width="20" height="16"/><rect x="236" y="108" width="20" height="16"/><rect x="265" y="108" width="20" height="16"/><rect x="294" y="108" width="20" height="16"/><rect x="320" y="108" width="20" height="16"/>
+    <rect x="210" y="138" width="20" height="16"/><rect x="236" y="138" width="20" height="16"/><rect x="294" y="138" width="20" height="16"/><rect x="320" y="138" width="20" height="16"/>
+   </g>
+   <rect x="264" y="138" width="22" height="40" fill="#5d2b1c"/>
+  </g>
+  <!-- TOWER -->
+  <g class="place" data-id="tower">
+   <rect x="415" y="22" width="60" height="156" fill="#f28ca8" stroke="#a24a64" stroke-width="3"/>
+   <polygon points="409,24 445,2 481,24" fill="#a24a64"/>
+   <g data-id="clock"><circle cx="445" cy="56" r="19" fill="#fff" stroke="#a24a64" stroke-width="3"/><line x1="445" y1="56" x2="445" y2="43" stroke="#222" stroke-width="3"/><line x1="445" y1="56" x2="455" y2="60" stroke="#222" stroke-width="3"/></g>
+   <text x="445" y="108" text-anchor="middle" font-size="12" fill="#fff">TOWER</text>
+   <g data-id="tdoor"><path d="M433 178 v-28 a12 12 0 0 1 24 0 v28z" fill="#7a3b52"/></g>
+  </g>
+  <!-- CAFE -->
+  <g class="place" data-id="cafe">
+   <rect x="540" y="100" width="150" height="78" fill="#fff4d6" stroke="#b89b5e" stroke-width="3"/>
+   ${awn}
+   <rect x="580" y="70" width="70" height="24" rx="4" fill="#6b4226"/><text x="615" y="88" text-anchor="middle" font-size="14" fill="#fff">CAFÉ ☕</text>
+   <rect x="552" y="126" width="40" height="30" fill="#cde7f5" stroke="#b89b5e"/><rect x="640" y="126" width="40" height="30" fill="#cde7f5" stroke="#b89b5e"/>
+   <rect x="604" y="134" width="22" height="44" fill="#6b4226"/>
+  </g>
+  <!-- LIBRARY -->
+  <g class="place" data-id="library">
+   <rect x="710" y="72" width="150" height="106" fill="#a8c5e6" stroke="#4b6f99" stroke-width="3"/>
+   <path d="M760 52 q12 -6 25 0 q13 -6 25 0 v16 q-12 -6 -25 0 q-13 -6 -25 0z" fill="#fff" stroke="#4b6f99" stroke-width="2"/>
+   <text x="785" y="96" text-anchor="middle" font-size="15" fill="#2c4a70">LIBRARY</text>
+   <rect x="722" y="108" width="34" height="26" fill="#fff"/><rect x="814" y="108" width="34" height="26" fill="#fff"/>
+   <rect x="772" y="132" width="26" height="46" fill="#2c4a70"/>
+  </g>
+
+  <!-- FUNFAIR -->
+  <g class="place" data-id="funfair">
+   <rect x="30" y="272" width="150" height="118" rx="12" fill="#9ed27a" stroke="#4f8a2c" stroke-width="3"/>
+   <text x="105" y="292" text-anchor="middle" font-size="14" fill="#2f5d17">FUNFAIR</text>
+   <circle cx="45" cy="378" r="10" fill="#4f8a2c"/><circle cx="165" cy="378" r="10" fill="#4f8a2c"/>
+   <ellipse cx="105" cy="365" rx="44" ry="11" fill="#d63384"/>
+   <line x1="72" y1="330" x2="72" y2="362" stroke="#555" stroke-width="3"/><line x1="105" y1="330" x2="105" y2="362" stroke="#555" stroke-width="3"/><line x1="138" y1="330" x2="138" y2="362" stroke="#555" stroke-width="3"/>
+   <polygon points="58,332 105,300 152,332" fill="#7b5ea7" stroke="#4a3570" stroke-width="2"/>
+   <line x1="105" y1="300" x2="105" y2="296" stroke="#555" stroke-width="2"/><polygon points="105,296 117,300 105,304" fill="#ffd166"/>
+  </g>
+  <!-- MARKET SQUARE -->
+  <g class="place" data-id="market">
+   <rect x="200" y="272" width="490" height="118" fill="#f3e3c3" stroke="#c2a878" stroke-width="3"/>
+   <text x="445" y="295" text-anchor="middle" font-size="14" fill="#8a6d33">MARKET SQUARE</text>
+   ${stalls}
+  </g>
+  <!-- SUPERMARKET -->
+  <g class="place" data-id="supermarket">
+   <rect x="710" y="272" width="150" height="118" fill="#f7f7f7" stroke="#888" stroke-width="3"/>
+   <rect x="718" y="282" width="134" height="24" rx="4" fill="#2a9d5c"/><text x="785" y="299" text-anchor="middle" font-size="12" fill="#fff">SUPERMARKET</text>
+   <rect x="722" y="316" width="126" height="34" fill="#cde7f5" stroke="#888"/>
+   <rect x="770" y="352" width="30" height="38" fill="#9bc7e0" stroke="#888"/>
+  </g>
+
+  <!-- BUS STATION -->
+  <g class="place" data-id="busstation">
+   <rect x="30" y="490" width="150" height="106" fill="#fbe7a1" stroke="#c9a93b" stroke-width="3"/>
+   <rect x="24" y="484" width="162" height="12" fill="#c9a93b"/>
+   <text x="105" y="520" text-anchor="middle" font-size="13" fill="#7a6216">BUS STATION</text>
+   <rect x="44" y="532" width="122" height="52" fill="#fff" stroke="#c9a93b"/>
+   <line x1="85" y1="532" x2="85" y2="584" stroke="#c9a93b"/><line x1="125" y1="532" x2="125" y2="584" stroke="#c9a93b"/>
+  </g>
+  <!-- BUS -->
+  <g data-id="bus">
+   <rect x="45" y="418" width="122" height="38" rx="7" fill="#e63946" stroke="#9b1c25" stroke-width="2"/>
+   <rect x="54" y="424" width="18" height="13" fill="#fff"/><rect x="77" y="424" width="18" height="13" fill="#fff"/><rect x="100" y="424" width="18" height="13" fill="#fff"/><rect x="123" y="424" width="18" height="13" fill="#fff"/><rect x="148" y="424" width="13" height="22" fill="#fff"/>
+   <circle cx="70" cy="458" r="7" fill="#222"/><circle cx="142" cy="458" r="7" fill="#222"/>
+  </g>
+  <!-- CAR PARK -->
+  <g class="place" data-id="carpark">
+   <rect x="200" y="490" width="150" height="106" fill="#c9ced6" stroke="#7d8794" stroke-width="3"/>
+   <rect x="206" y="496" width="24" height="24" rx="4" fill="#2e86de"/><text x="218" y="514" text-anchor="middle" font-size="17" fill="#fff">P</text>
+   <text x="290" y="514" text-anchor="middle" font-size="13" fill="#3e4652">CAR PARK</text>
+   ${lines}
+   <rect x="226" y="545" width="16" height="30" rx="4" fill="#ff9f1c"/><rect x="298" y="545" width="16" height="30" rx="4" fill="#7b5ea7"/>
+  </g>
+  <!-- SPORTS CENTRE -->
+  <g class="place" data-id="sports">
+   <rect x="370" y="490" width="490" height="106" fill="#e8eef3" stroke="#7d8794" stroke-width="3"/>
+   <text x="615" y="511" text-anchor="middle" font-size="14" fill="#3e4652">SPORTS CENTRE</text>
+   <rect x="385" y="518" width="210" height="68" fill="#5bc0eb" stroke="#2b8bb5" stroke-width="2"/>
+   <line x1="385" y1="535" x2="595" y2="535" stroke="#fff" stroke-dasharray="6 5"/><line x1="385" y1="552" x2="595" y2="552" stroke="#fff" stroke-dasharray="6 5"/><line x1="385" y1="569" x2="595" y2="569" stroke="#fff" stroke-dasharray="6 5"/>
+   <rect x="615" y="518" width="230" height="68" fill="#7cb66b" stroke="#fff" stroke-width="3"/>
+   <line x1="730" y1="518" x2="730" y2="586" stroke="#fff" stroke-width="3"/><rect x="650" y="530" width="160" height="44" fill="none" stroke="#fff" stroke-width="2"/>
+  </g>
+  </svg>`;
+}
+document.getElementById('mapA').innerHTML=townSVG();
+document.getElementById('mapB').innerHTML=townSVG();
+
+/* ---------- Quiz data ---------- */
+const ROOM=[
+ {s:'The picture is ___ the bed.',a:'above',o:['above','below','next to'],hl:['r-pic','r-bed'],ru:'Картина висит выше кровати и не касается её → <b>above</b> (над).'},
+ {s:'The shoes are ___ the bed.',a:'below',o:['above','below','between'],hl:['r-shoes','r-bed'],ru:'Тапки стоят ниже кровати, под ней → <b>below</b> (под).'},
+ {s:'The bedside table is ___ the bed.',a:'next to',o:['opposite','next to','above'],hl:['r-bst','r-bed'],ru:'Тумбочка стоит вплотную к кровати → <b>next to</b> (рядом с).'},
+ {s:'The bedside table is ___ the bed and the table.',a:'between',o:['between','in front of','near'],hl:['r-bst','r-bed','r-table'],ru:'Тумбочка посередине: слева кровать, справа стол → <b>between</b> (между). Запомни: between <i>X</i> and <i>Y</i>.'},
+ {s:'The boy is ___ the girl.',a:'opposite',o:['next to','opposite','below'],hl:['r-boy','r-girl'],ru:'Мальчик и девочка сидят по разные стороны стола и смотрят друг на друга → <b>opposite</b> (напротив).'},
+ {s:'The window is ___ the table.',a:'above',o:['below','above','between'],hl:['r-win','r-table'],ru:'Окно выше стола → <b>above</b> (над).'},
+ {s:'The ball is ___ the bookcase.',a:'in front of',o:['in front of','above','between'],hl:['r-ball','r-book'],ru:'Мяч лежит перед шкафом и закрывает его низ → <b>in front of</b> (перед).'},
+ {s:'The cat is ___ the bookcase.',a:'near',o:['near','above','opposite'],hl:['r-cat','r-book'],ru:'Кошка недалеко от шкафа, но не вплотную → <b>near</b> (возле, недалеко от).'},
+ {s:'The clock is ___ the bookcase.',a:'above',o:['below','above','in front of'],hl:['r-clock','r-book'],ru:'Часы висят выше шкафа → <b>above</b> (над).'},
+ {s:'The table is ___ the window.',a:'below',o:['above','below','next to'],hl:['r-table','r-win'],ru:'Стол ниже окна → <b>below</b> (под, ниже). Сравни: The window is <b>above</b> the table.'}
+];
+const TOWN_A=[
+ {s:'The school is ___ the bank and the tower.',a:'between',o:['between','opposite','above'],hl:['school','bank','tower'],ru:'Школа посередине: слева банк, справа башня → <b>between</b> (между).'},
+ {s:'The bank is ___ the school.',a:'next to',o:['opposite','next to','below'],hl:['bank','school'],ru:'Банк стоит сразу рядом со школой → <b>next to</b> (рядом с).'},
+ {s:'The funfair is ___ the bank.',a:'opposite',o:['next to','opposite','above'],hl:['funfair','bank'],ru:'Парк аттракционов на другой стороне улицы, прямо против банка → <b>opposite</b> (напротив).'},
+ {s:'The bus is ___ the bus station.',a:'in front of',o:['in front of','between','above'],hl:['bus','busstation'],ru:'Автобус стоит перед автовокзалом → <b>in front of</b> (перед).'},
+ {s:'The clock is ___ the door of the tower.',a:'above',o:['below','above','opposite'],hl:['clock','tdoor'],ru:'Часы на башне выше двери → <b>above</b> (над).'},
+ {s:'The door of the tower is ___ the clock.',a:'below',o:['above','next to','below'],hl:['tdoor','clock'],ru:'Дверь ниже часов → <b>below</b> (под, ниже).'},
+ {s:'The market square is ___ the funfair and the supermarket.',a:'between',o:['near','between','in front of'],hl:['market','funfair','supermarket'],ru:'Рыночная площадь посередине: слева парк аттракционов, справа супермаркет → <b>between</b>.'},
+ {s:'The supermarket is ___ the library.',a:'opposite',o:['opposite','above','between'],hl:['supermarket','library'],ru:'Супермаркет на другой стороне улицы, прямо напротив библиотеки → <b>opposite</b>.'},
+ {s:'The café is ___ the school.',a:'near',o:['next to','near','opposite'],hl:['cafe','school'],ru:'Кафе недалеко от школы, но не вплотную: между ними башня. Поэтому <b>near</b>, а не next to.'},
+ {s:'The car park is ___ the bus station.',a:'next to',o:['next to','above','opposite'],hl:['carpark','busstation'],ru:'Парковка стоит сразу рядом с автовокзалом → <b>next to</b>.'}
+];
+const NAMES={bank:'bank',school:'school',tower:'tower',cafe:'café',library:'library',funfair:'funfair',market:'market square',supermarket:'supermarket',busstation:'bus station',carpark:'car park',sports:'sports centre'};
+const RU={bank:'банк',school:'школа',tower:'башня',cafe:'кафе',library:'библиотека',funfair:'парк аттракционов',market:'рыночная площадь',supermarket:'супермаркет',busstation:'автовокзал',carpark:'парковка',sports:'спортивный центр'};
+const TOWN_B=[
+ {s:"It's between the bank and the tower.",a:'school',ru:'Между банком и башней стоит школа — <b>school</b>.'},
+ {s:"It's opposite the library.",a:'supermarket',ru:'На другой стороне улицы, напротив библиотеки, — супермаркет, <b>supermarket</b>.'},
+ {s:"There is a red bus in front of it.",a:'busstation',ru:'Красный автобус стоит перед автовокзалом — <b>bus station</b>.'},
+ {s:"It's between the tower and the library.",a:'cafe',ru:'Между башней и библиотекой — кафе, <b>café</b>.'},
+ {s:"It's next to the bus station. You can park your car there.",a:'carpark',ru:'Рядом с автовокзалом — парковка, <b>car park</b>.'},
+ {s:"It's opposite the bank. It's fun!",a:'funfair',ru:'Напротив банка — парк аттракционов, <b>funfair</b>.'},
+ {s:"It's next to the school. You can get money there.",a:'bank',ru:'Рядом со школой, там можно взять деньги — банк, <b>bank</b>.'},
+ {s:"It's between the school and the café. It has got a big clock.",a:'tower',ru:'Между школой и кафе, с большими часами — башня, <b>tower</b>.'},
+ {s:"It's opposite the tower. It's between the funfair and the supermarket.",a:'market',ru:'Напротив башни, между парком аттракционов и супермаркетом — рыночная площадь, <b>market square</b>.'},
+ {s:"It's next to the car park. You can swim and play tennis there.",a:'sports',ru:'Рядом с парковкой, там бассейн и теннис — спортивный центр, <b>sports centre</b>.'},
+ {s:"It's next to the café. You can read books there.",a:'library',ru:'Рядом с кафе, там читают книги — библиотека, <b>library</b>.'}
+];
+
+/* ---------- Engines ---------- */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function clearMarks(scene){scene.querySelectorAll('.hl,.good,.badp').forEach(e=>e.classList.remove('hl','good','badp'))}
+function resultHTML(score,total){
+  const msg=score===total?'Отлично! Всё верно! 🎉':score>=total*0.7?'Хорошо! Почти всё правильно 👍':'Повтори карточки в разделе Learn и попробуй ещё раз 💪';
+  return `<div class="result"><div class="big">⭐ ${score} / ${total}</div><p>${msg}</p><button class="next again">↻ Ещё раз</button></div>`;
+}
+
+function MCQ(root,scene,items){
+  let i=0,score=0,done=false;
+  function render(){
+    clearMarks(scene);
+    if(i>=items.length){root.innerHTML=resultHTML(score,items.length);root.querySelector('.again').onclick=()=>{i=0;score=0;render()};return}
+    const q=items[i];done=false;
+    q.hl.forEach(id=>{const el=scene.querySelector(`[data-id="${id}"]`);if(el)el.classList.add('hl')});
+    root.innerHTML=`<div class="qhead"><span>Question ${i+1} / ${items.length}</span><span>⭐ ${score}</span></div>
+      <div class="sent">${q.s.replace('___','<span class="blank">?</span>')}</div>
+      <div class="opts">${shuffle(q.o).map(o=>`<button class="opt">${o}</button>`).join('')}</div>
+      <div class="fb"></div>
+      <div class="row"><button class="snd say" hidden>🔊 listen</button><button class="next" hidden>${i+1<items.length?'Next ➜':'Finish ✓'}</button></div>`;
+    root.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b));
+    root.querySelector('.next').onclick=()=>{i++;render()};
+  }
+  function pick(b){
+    if(done)return;done=true;
+    const q=items[i],ok=b.textContent===q.a,full=q.s.replace('___',q.a);
+    if(ok)score++;
+    root.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+    const bl=root.querySelector('.blank');bl.textContent=q.a;bl.classList.add(ok?'bok':'bbad');
+    const fb=root.querySelector('.fb');
+    fb.className='fb '+(ok?'ok':'no');
+    fb.innerHTML=ok?`✅ <b>Верно!</b> ${q.ru}`:`❌ <b>Неверно.</b> Ты выбрал <b>${b.textContent}</b>, а правильно — <b>${q.a}</b>. ${q.ru}`;
+    root.querySelector('.qhead span:last-child').textContent='⭐ '+score;
+    const s=root.querySelector('.say');s.hidden=false;s.onclick=()=>say(full);
+    root.querySelector('.next').hidden=false;
+    say(full);
+  }
+  render();
+}
+
+function Finder(root,scene,items){
+  let i=0,score=0,done=false;
+  scene.addEventListener('click',e=>{
+    const g=e.target.closest('.place');
+    if(!g||done||i>=items.length)return;
+    done=true;
+    const q=items[i],id=g.dataset.id,ok=id===q.a;
+    if(ok)score++;
+    scene.querySelector(`[data-id="${q.a}"]`).classList.add('good');
+    if(!ok)g.classList.add('badp');
+    const fb=root.querySelector('.fb');
+    fb.className='fb '+(ok?'ok':'no');
+    fb.innerHTML=ok?`✅ <b>Верно!</b> ${q.ru}`:`❌ <b>Неверно.</b> Ты нажал на <b>${NAMES[id]}</b> (${RU[id]}). ${q.ru} Это место подсвечено зелёным.`;
+    root.querySelector('.qhead span:last-child').textContent='⭐ '+score;
+    root.querySelector('.tapmap').hidden=true;
+    root.querySelector('.next').hidden=false;
+    say(NAMES[q.a]);
+  });
+  function render(){
+    clearMarks(scene);
+    if(i>=items.length){root.innerHTML=resultHTML(score,items.length);root.querySelector('.again').onclick=()=>{i=0;score=0;render()};return}
+    const q=items[i];done=false;
+    root.innerHTML=`<div class="qhead"><span>Question ${i+1} / ${items.length}</span><span>⭐ ${score}</span></div>
+      <div class="sent">${q.s} <button class="snd say">🔊</button></div>
+      <div class="tapmap">👇 Tap the place on the map.</div>
+      <div class="fb"></div>
+      <div class="row"><button class="next" hidden>${i+1<items.length?'Next ➜':'Finish ✓'}</button></div>`;
+    root.querySelector('.say').onclick=()=>say(q.s);
+    root.querySelector('.next').onclick=()=>{i++;render();root.scrollIntoView({behavior:'smooth',block:'start'})};
+  }
+  render();
+}
+
+MCQ(document.getElementById('roomQuiz'),document.getElementById('roomScene'),ROOM);
+MCQ(document.getElementById('townAQuiz'),document.getElementById('mapA'),TOWN_A);
+Finder(document.getElementById('townBQuiz'),document.getElementById('mapB'),TOWN_B);
+</script>
+</body>
+</html>
